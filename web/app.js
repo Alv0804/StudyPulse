@@ -2027,7 +2027,7 @@ async function renderMaterials() {
       listWrap.innerHTML = `
         <div style="padding: 32px 16px; text-align: center; color: var(--text-muted);">
           <div style="font-size: 36px; margin-bottom: 8px;">📚</div>
-          <p style="font-weight: 600; color: var(--text-main);">Belum ada koleksi materi belajar.</p>
+          <p style="font-weight: 600; color: var(--text-primary);">Belum ada koleksi materi belajar.</p>
           <small>Gunakan generator AI di atas untuk membuat latihan dari topik apapun atau unggah file dokumen!</small>
         </div>
       `;

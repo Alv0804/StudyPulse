@@ -30,11 +30,7 @@ def build():
         "--clean",
         "--onedir",  # onedir start up instan untuk aplikasi berbasis webview/eel
         f"--add-data={WEB_DIR};web",
-        *(
-            [f"--add-data={DATABASE_FILE};."]
-            if os.path.exists(DATABASE_FILE)
-            else []
-        ),
+        f"--add-data={DATABASE_FILE};.",
         "--hidden-import=bottle",
         "--hidden-import=bottle_websocket",
         "--hidden-import=gevent",

@@ -4,60 +4,26 @@ Performa instan (< 10ms) untuk pembacaan & visualisasi grafik,
 dengan sinkronisasi data dua arah ke Supabase Cloud.
 """
 import os
-import sys
 import sqlite3
 import hashlib
 import threading
 import time
 import re
 from datetime import datetime, timedelta
-from urllib.parse import urlparse
 import random
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SQLITE_PATH = os.path.join(BASE_DIR, "studypulse.db")
 
-
-def load_env_file():
-    """Memuat variabel lingkungan dari file .env lokal jika tersedia."""
-    candidates = [
-        os.path.join(BASE_DIR, ".env"),
-        os.path.join(os.path.dirname(sys.executable), ".env") if getattr(sys, "frozen", False) else "",
-        os.path.join(os.getcwd(), ".env"),
-    ]
-    for env_path in candidates:
-        if not env_path or not os.path.isfile(env_path):
-            continue
-        try:
-            with open(env_path, "r", encoding="utf-8") as f:
-                for raw_line in f:
-                    line = raw_line.strip()
-                    if not line or line.startswith("#") or "=" not in line:
-                        continue
-                    key, val = line.split("=", 1)
-                    key = key.strip()
-                    val = val.strip().strip('"').strip("'")
-                    if key and key not in os.environ:
-                        os.environ[key] = val
-            break
-        except OSError:
-            pass
-
-
-load_env_file()
-
-# Supabase connection string diambil dari .env / environment variable:
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip()
-_parsed_pg = urlparse(SUPABASE_URL) if SUPABASE_URL else None
-SUPABASE_HOST = _parsed_pg.hostname if _parsed_pg and _parsed_pg.hostname else "Local SQLite (studypulse.db)"
 
 # Global database state
-ACTIVE_DB_TYPE = "postgres" if SUPABASE_URL else "sqlite"
+ACTIVE_DB_TYPE = "postgres"
 DB_STATUS_INFO = {
-    "connected": bool(SUPABASE_URL),
-    "type": "postgres" if SUPABASE_URL else "sqlite",
-    "message": "Terhubung ke Supabase PostgreSQL Cloud" if SUPABASE_URL else "Mode SQLite lokal (SUPABASE_URL belum diatur)",
-    "host": SUPABASE_HOST
+    "connected": True,
+    "type": "postgres",
+    "message": "Terhubung ke Supabase PostgreSQL Cloud",
+    "host": "aws-1-ap-southeast-1.pooler.supabase.com"
 }
 
 try:
@@ -124,13 +90,7 @@ def get_sqlite_conn():
 def get_persistent_pg():
     """Mendapatkan atau membuat koneksi persisten ke Supabase PostgreSQL."""
     global _pg_conn, DB_STATUS_INFO, ACTIVE_DB_TYPE
-    if not PSYCOPG2_AVAILABLE or not SUPABASE_URL:
-        if not SUPABASE_URL:
-            ACTIVE_DB_TYPE = "sqlite"
-            DB_STATUS_INFO["connected"] = False
-            DB_STATUS_INFO["type"] = "sqlite"
-            DB_STATUS_INFO["message"] = "SUPABASE_URL belum dikonfigurasi; menggunakan SQLite lokal"
-            DB_STATUS_INFO["host"] = "Local SQLite (studypulse.db)"
+    if not PSYCOPG2_AVAILABLE:
         return None
 
     with _pg_lock:
@@ -155,7 +115,7 @@ def get_persistent_pg():
             DB_STATUS_INFO["connected"] = True
             DB_STATUS_INFO["type"] = "postgres"
             DB_STATUS_INFO["message"] = "Terhubung ke Supabase PostgreSQL Cloud"
-            DB_STATUS_INFO["host"] = SUPABASE_HOST
+            DB_STATUS_INFO["host"] = "aws-1-ap-southeast-1.pooler.supabase.com"
             return _pg_conn
         except Exception as e:
             _pg_conn = None
@@ -213,7 +173,7 @@ def test_supabase_connection():
             "connected": True,
             "type": "postgres",
             "message": "Berhasil terhubung ke Supabase PostgreSQL Cloud!",
-            "host": SUPABASE_HOST
+            "host": "aws-1-ap-southeast-1.pooler.supabase.com"
         }
     return {
         "ok": False,
@@ -550,6 +510,7 @@ def seed_initial_data():
                     INSERT INTO schedules(user_id, subject, day_of_week, start_time, end_time, color, note, created_at)
                     VALUES(?, ?, ?, ?, ?, ?, ?, ?)
                     """, (user_ids[username], subject, day, start_time, end_time, color, note, now_iso))
+
     finally:
         sq_conn.close()
 
