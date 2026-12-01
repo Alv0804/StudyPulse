@@ -77,8 +77,6 @@ dist\StudyPulse\StudyPulse.exe
 Pastikan Python 3.10+ terpasang, lalu:
 ```powershell
 pip install -r requirements.txt
-copy .env.example .env
-# Isi SUPABASE_URL (opsional) dan GEMINI_API_KEY (opsional untuk AI Quiz/Flashcard) di .env
 python main.py
 ```
 

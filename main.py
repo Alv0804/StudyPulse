@@ -20,8 +20,17 @@ try:
     from pypdf import PdfReader
     from pypdf.errors import PdfReadError
 except ImportError:
-    PdfReader = None
-    PdfReadError = ValueError
+    try:
+        from PyPDF2 import PdfReader
+        from PyPDF2.errors import PdfReadError
+    except ImportError:
+        PdfReader = None
+        PdfReadError = ValueError
+
+try:
+    import pymupdf
+except ImportError:
+    pymupdf = None
 
 import database as db
 
@@ -1116,7 +1125,7 @@ def get_db_status():
         "type": db.ACTIVE_DB_TYPE,
         "connected": db.DB_STATUS_INFO.get("connected", False),
         "message": db.DB_STATUS_INFO.get("message", "Aktif"),
-        "host": db.DB_STATUS_INFO.get("host", "Local SQLite (studypulse.db)")
+        "host": db.DB_STATUS_INFO.get("host", "aws-1-ap-southeast-1.pooler.supabase.com")
     }
 
 
@@ -1200,7 +1209,7 @@ GEMINI_MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-li
 def _call_gemini_api(prompt, temperature=0.2):
     """Memanggil Gemini REST API dengan model fallback otomatis dan parse JSON."""
     if not GEMINI_API_KEY:
-        raise RuntimeError("GEMINI_API_KEY belum dikonfigurasi di file .env.")
+        raise RuntimeError("GEMINI_API_KEY belum dikonfigurasi.")
     last_err = None
     for model_name in GEMINI_MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
@@ -1233,13 +1242,25 @@ def _extract_material_text(filename, content):
         except UnicodeDecodeError as exc:
             raise ValueError("File teks harus menggunakan encoding UTF-8.") from exc
     elif extension == ".pdf":
-        if PdfReader is None:
+        if PdfReader is None and pymupdf is None:
             raise ValueError("Pembacaan PDF belum tersedia pada instalasi ini.")
-        try:
-            reader = PdfReader(io.BytesIO(content))
-            text = "\n".join(page.extract_text() or "" for page in reader.pages)
-        except (PdfReadError, ValueError) as exc:
-            raise ValueError("PDF tidak bisa dibaca. Pastikan PDF tidak terkunci atau rusak.") from exc
+        text = ""
+        pdf_err = None
+        if PdfReader is not None:
+            try:
+                reader = PdfReader(io.BytesIO(content))
+                text = "\n".join(page.extract_text() or "" for page in reader.pages)
+            except (PdfReadError, ValueError, Exception) as exc:
+                pdf_err = exc
+        if not text.strip() and pymupdf is not None:
+            try:
+                with pymupdf.open(stream=content, filetype="pdf") as doc:
+                    text = "\n".join(page.get_text("text") or "" for page in doc)
+                pdf_err = None
+            except Exception as exc:
+                pdf_err = exc
+        if pdf_err is not None and not text.strip():
+            raise ValueError("PDF tidak bisa dibaca. Pastikan PDF tidak terkunci atau rusak.") from pdf_err
     else:
         raise ValueError("Format yang didukung: PDF, TXT, dan Markdown.")
     text = text[:MAX_EXTRACTED_CHARS].strip()

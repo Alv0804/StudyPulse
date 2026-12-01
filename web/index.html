@@ -998,13 +998,14 @@
                   </select>
                 </div>
               </div>
-              <div class="ai-action-row mt-3">
+              <div class="ai-action-row">
+                <span class="ai-action-hint">Hasil latihan otomatis tersimpan di Koleksi Materi</span>
                 <button type="button" class="btn btn-primary btn-ai-generate" id="btnGenerateAiFromTopic">
                   <span class="ai-sparkle">✦</span>
                   <span id="btnGenerateTopicText">Generate Latihan dengan Gemini AI</span>
                 </button>
               </div>
-              <div id="aiTopicFeedbackMsg" class="form-feedback-msg mt-2"></div>
+              <div id="aiTopicFeedbackMsg" class="form-feedback-msg"></div>
             </div>
 
             <!-- Tab 2: Generate from uploaded material -->
@@ -1017,7 +1018,7 @@
                 </label>
                 <input type="file" id="materialFileInput" accept=".pdf,.txt,.md" style="display:none;">
                 
-                <div class="form-row mt-3">
+                <div class="form-row">
                   <div class="form-group">
                     <label for="aiUploadTypeSelect">Format Latihan</label>
                     <select id="aiUploadTypeSelect" class="form-select">
@@ -1035,12 +1036,15 @@
                   </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-ai-generate mt-3" id="btnUploadMaterial">
-                  <span class="ai-sparkle">✦</span>
-                  <span id="btnUploadMaterialText">Unggah &amp; Generate dengan Gemini AI</span>
-                </button>
+                <div class="ai-action-row">
+                  <span class="ai-action-hint">Mendukung dokumen PDF, TXT, dan Markdown (.md)</span>
+                  <button type="submit" class="btn btn-primary btn-ai-generate" id="btnUploadMaterial">
+                    <span class="ai-sparkle">✦</span>
+                    <span id="btnUploadMaterialText">Unggah &amp; Generate dengan Gemini AI</span>
+                  </button>
+                </div>
               </form>
-              <div id="materialUploadMsg" class="form-feedback-msg mt-2"></div>
+              <div id="materialUploadMsg" class="form-feedback-msg"></div>
             </div>
           </div>
 
